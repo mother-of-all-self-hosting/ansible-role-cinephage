@@ -168,17 +168,6 @@ cinephage_http_header_permissions_policy: ""
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 cinephage_http_header_strict_transport_security: "max-age=31536000; includeSubDomains{{ '; preload' if cinephage_hsts_preload_enabled else '' }}"
 
-# Controls whether to send a "Permissions-Policy interest-cohort=();" header along with all responses
-#
-# Learn more about what it is here:
-# - https://www.eff.org/deeplinks/2021/03/googles-floc-terrible-idea
-# - https://paramdeo.com/blog/opting-your-website-out-of-googles-floc-network
-# - https://amifloced.org/
-#
-# Of course, a better solution is to just stop using browsers (like Chrome), which participate in such tracking practices.
-# See: `cinephage_http_header_permissions_policy`
-cinephage_floc_optout_enabled: true
-
 # Controls if HSTS preloading is enabled
 #
 # In its strongest and recommended form, the [HSTS policy](https://www.chromium.org/hsts) includes all subdomains, and
