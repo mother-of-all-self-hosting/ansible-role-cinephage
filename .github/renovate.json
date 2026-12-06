@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Version bumps of Cinephage stay human-reviewed pull requests: Cinephage migrates the schema of its SQLite database on every start, with no step back down, which a fresh-install Molecule run cannot see."
+  ],
+  "extends": [
+    "github>mother-of-all-self-hosting/renovate-config#v1.1.0"
+  ],
+  "packageRules": [
+    {
+      "description": "ghcr.io/cinephage/cinephage tags its releases `X.Y.Z`, next to per-architecture `vX.Y.Z-amd64` and `vX.Y.Z-arm64` tags, floating `X.Y`, `X`, `latest` and `dev` tags, and `dev-YYYYMMDD-N` preview builds. This keeps a bump to the release tags.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/cinephage/cinephage"
+      ],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
+    }
+  ]
+}

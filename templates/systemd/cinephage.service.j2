@@ -1,0 +1,74 @@
+{#
+SPDX-FileCopyrightText: 2023 Slavi Pantaleev
+SPDX-FileCopyrightText: 2024 Nikita Chernyi
+SPDX-FileCopyrightText: 2025, 2026 spatterlight
+SPDX-FileCopyrightText: 2025, 2026 Suguru Hirahara
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+#}
+
+[Unit]
+Description=Cinephage ({{ cinephage_identifier }})
+{% for service in cinephage_systemd_required_services_list %}
+Requires={{ service }}
+After={{ service }}
+{% endfor %}
+{% for service in cinephage_systemd_wanted_services_list %}
+Wants={{ service }}
+{% endfor %}
+DefaultDependencies=no
+
+[Service]
+Type=simple
+Environment="HOME={{ devture_systemd_docker_base_systemd_unit_home_path }}"
+ExecStartPre={{ devture_systemd_docker_base_host_command_sh }} -c '{{ cinephage_container_cleanup_command | trim | replace("\n", " ") }}'
+
+ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
+      --rm \
+      --name={{ cinephage_identifier }} \
+      --log-driver=none \
+      --user={{ cinephage_uid }}:{{ cinephage_gid }} \
+      --cap-drop=ALL \
+      --read-only \
+      {# Cinephage's captcha solver starts headless Firefox processes, which fall to
+         PID 1 when they are orphaned. Node.js does not reap them; Docker's init does. #}
+      --init \
+      --shm-size={{ cinephage_container_shm_size }} \
+      --network={{ cinephage_container_network }} \
+      {% if cinephage_container_http_host_bind_port %}
+      -p {{ cinephage_container_http_host_bind_port }}:{{ cinephage_container_http_port }} \
+      {% endif %}
+      --env-file={{ cinephage_base_path }}/env \
+      --label-file={{ cinephage_base_path }}/labels \
+      --mount type=bind,src={{ cinephage_data_path }},dst=/config \
+      {% for volume in cinephage_container_additional_volumes %}
+      --mount type={{ volume.type | default('bind' if '/' in volume.src else 'volume') }},src={{ volume.src }},dst={{ volume.dst }}{{ (',' + volume.options) if volume.options | default('') else '' }} \
+      {% endfor %}
+      --tmpfs=/tmp:rw,noexec,nosuid,size={{ cinephage_container_tmpfs_tmp_size }} \
+      {% for arg in cinephage_container_extra_arguments %}
+      {{ arg }} \
+      {% endfor %}
+      {{ cinephage_container_image }} \
+      {# Arguments replace the image's own command instead of extending it, so it is repeated here. #}
+      node server.js \
+      {% for arg in cinephage_process_extra_arguments %}
+      {{ arg }} \
+      {% endfor %}
+
+{% if cinephage_container_network != 'host' %}
+{% for network in cinephage_container_additional_networks %}
+ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} network connect {{ network }} {{ cinephage_identifier }}
+{% endfor %}
+{% endif %}
+
+ExecStart={{ devture_systemd_docker_base_host_command_docker }} start --attach {{ cinephage_identifier }}
+
+ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} stop -t {{ cinephage_container_stop_grace_time_seconds }} {{ cinephage_identifier }} 2>/dev/null || true'
+ExecStop=-{{ devture_systemd_docker_base_host_command_sh }} -c '{{ devture_systemd_docker_base_host_command_docker }} rm {{ cinephage_identifier }} 2>/dev/null || true'
+
+Restart=always
+RestartSec=30
+SyslogIdentifier={{ cinephage_identifier }}
+
+[Install]
+WantedBy=multi-user.target

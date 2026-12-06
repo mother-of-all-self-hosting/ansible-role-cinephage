@@ -1,0 +1,66 @@
+{#
+SPDX-FileCopyrightText: 2023 Slavi Pantaleev
+SPDX-FileCopyrightText: 2025 spatterlight
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+#}
+
+{% if cinephage_container_labels_traefik_enabled %}
+traefik.enable=true
+
+{% if cinephage_container_labels_traefik_docker_network %}
+traefik.docker.network={{ cinephage_container_labels_traefik_docker_network }}
+{% endif %}
+
+{% set middlewares = [] %}
+
+{% if cinephage_container_labels_traefik_middleware_basic_auth_enabled %}
+{% set middlewares = middlewares + [cinephage_identifier + '-basic-auth'] %}
+traefik.http.middlewares.{{ cinephage_identifier }}-basic-auth.basicauth.users={{ cinephage_container_labels_traefik_middleware_basic_auth_users }}
+{% endif %}
+
+{% if cinephage_container_labels_traefik_path_prefix != '/' %}
+traefik.http.middlewares.{{ cinephage_identifier }}-slashless-redirect.redirectregex.regex=^(https?://[^/]+{{ cinephage_container_labels_traefik_path_prefix | regex_escape }})$
+traefik.http.middlewares.{{ cinephage_identifier }}-slashless-redirect.redirectregex.replacement=${1}/
+{% set middlewares = middlewares + [cinephage_identifier + '-slashless-redirect'] %}
+{% endif %}
+
+{% if cinephage_container_labels_traefik_path_prefix != '/' %}
+traefik.http.middlewares.{{ cinephage_identifier }}-strip-prefix.stripprefix.prefixes={{ cinephage_container_labels_traefik_path_prefix }}
+{% set middlewares = middlewares + [cinephage_identifier + '-strip-prefix'] %}
+{% endif %}
+
+{% if cinephage_container_labels_traefik_additional_request_headers.keys() | length > 0 %}
+{% for name, value in cinephage_container_labels_traefik_additional_request_headers.items() %}
+traefik.http.middlewares.{{ cinephage_identifier }}-add-request-headers.headers.customrequestheaders.{{ name }}={{ value }}
+{% endfor %}
+{% set middlewares = middlewares + [cinephage_identifier + '-add-request-headers'] %}
+{% endif %}
+
+{% if cinephage_container_labels_traefik_additional_response_headers.keys() | length > 0 %}
+{% for name, value in cinephage_container_labels_traefik_additional_response_headers.items() %}
+traefik.http.middlewares.{{ cinephage_identifier }}-add-response-headers.headers.customresponseheaders.{{ name }}={{ value }}
+{% endfor %}
+{% set middlewares = middlewares + [cinephage_identifier + '-add-response-headers'] %}
+{% endif %}
+
+traefik.http.routers.{{ cinephage_identifier }}.rule={{ cinephage_container_labels_traefik_rule }}
+{% if cinephage_container_labels_traefik_priority | int > 0 %}
+traefik.http.routers.{{ cinephage_identifier }}.priority={{ cinephage_container_labels_traefik_priority }}
+{% endif %}
+traefik.http.routers.{{ cinephage_identifier }}.service={{ cinephage_identifier }}
+{% if middlewares | length > 0 %}
+traefik.http.routers.{{ cinephage_identifier }}.middlewares={{ middlewares | join(',') }}
+{% endif %}
+traefik.http.routers.{{ cinephage_identifier }}.entrypoints={{ cinephage_container_labels_traefik_entrypoints }}
+traefik.http.routers.{{ cinephage_identifier }}.tls={{ cinephage_container_labels_traefik_tls | to_json }}
+{% if cinephage_container_labels_traefik_tls %}
+traefik.http.routers.{{ cinephage_identifier }}.tls.certResolver={{ cinephage_container_labels_traefik_tls_certResolver }}
+{% endif %}
+
+traefik.http.services.{{ cinephage_identifier }}.loadbalancer.server.port={{ cinephage_container_http_port }}
+{% endif %}
+
+{% for arg in cinephage_container_labels_additional_labels %}
+{{ arg }}
+{% endfor %}
