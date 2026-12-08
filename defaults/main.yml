@@ -17,7 +17,7 @@ cinephage_base_path: "/{{ cinephage_identifier }}"
 cinephage_data_path: "{{ cinephage_base_path }}/data"
 
 # renovate: datasource=docker depName=ghcr.io/cinephage/cinephage versioning=semver
-cinephage_version: 0.18.2
+cinephage_version: 0.18.4
 
 cinephage_uid: ""
 cinephage_gid: ""
