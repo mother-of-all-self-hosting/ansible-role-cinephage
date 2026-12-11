@@ -48,7 +48,7 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% for arg in cinephage_container_extra_arguments %}
       {{ arg }} \
       {% endfor %}
-      {{ cinephage_container_image }} \
+      {{ cinephage_container_image_self_build_name if cinephage_container_image_self_build else cinephage_container_image }} \
       {# Arguments replace the image's own command instead of extending it, so it is repeated here. #}
       node server.js \
       {% for arg in cinephage_process_extra_arguments %}

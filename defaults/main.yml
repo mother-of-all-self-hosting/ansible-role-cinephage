@@ -41,6 +41,12 @@ cinephage_container_image_registry_prefix: "{{ cinephage_container_image_registr
 cinephage_container_image_registry_prefix_upstream: "{{ cinephage_container_image_registry_prefix_upstream_default }}"
 cinephage_container_image_registry_prefix_upstream_default: ghcr.io/
 
+cinephage_container_image_self_build: false
+cinephage_container_image_self_build_name: "cinephage/cinephage:{{ cinephage_container_image_self_build_repo_version }}"
+cinephage_container_image_self_build_repo: "https://github.com/cinephage/cinephage.git"
+cinephage_container_image_self_build_repo_version: "{{ 'v' + cinephage_version if cinephage_version != 'latest' else 'main' }}"
+cinephage_container_image_self_build_src_files_path: "{{ cinephage_base_path }}/docker-src"
+
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 cinephage_container_network: "{{ cinephage_identifier }}"
 
