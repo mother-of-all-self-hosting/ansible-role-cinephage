@@ -43,13 +43,17 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently these testing scenarios are available:
 
 ### `default`
 
 Tests a standard Cinephage installation.
 
 The scenario configures Cinephage with values it would not pick by itself, so that every assertion is attributable to the role: a port other than its default, a timezone that is neither the role's default nor the test host's, an additional environment variable, a uid the test image does not carry, and an additional volume whose marker file is read back from inside the container. It also stops Cinephage from waiting for the download of the browser it uses for captchas (1.29 GB) before it starts. It then asserts that the running Cinephage reports itself healthy, that it trusts form posts from the role's public URL only, that its database lands in the role's data path, that the container runs as the role's user with the role's environment, mounts and Traefik labels, and that it runs the version [`defaults/main.yml`](../defaults/main.yml) pins.
+
+### `default-stale-container`
+
+Tests that Cinephage is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ## Running
 
