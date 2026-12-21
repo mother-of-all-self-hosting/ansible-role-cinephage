@@ -107,7 +107,6 @@ cinephage_container_labels_traefik_additional_response_headers: "{{ cinephage_co
 cinephage_container_labels_traefik_additional_response_headers_auto: |
   {{
     {}
-    | combine ({'X-XSS-Protection': cinephage_http_header_xss_protection} if cinephage_http_header_xss_protection else {})
     | combine ({'X-Content-Type-Options': cinephage_http_header_content_type_options} if cinephage_http_header_content_type_options else {})
     | combine ({'Content-Security-Policy': cinephage_http_header_content_security_policy} if cinephage_http_header_content_security_policy else {})
     | combine ({'Permissions-Policy': cinephage_http_header_permissions_policy} if cinephage_http_header_permissions_policy else {})
@@ -145,14 +144,6 @@ cinephage_container_extra_arguments_custom: []
 cinephage_process_extra_arguments: "{{ cinephage_process_extra_arguments_auto + cinephage_process_extra_arguments_custom }}"
 cinephage_process_extra_arguments_auto: []
 cinephage_process_extra_arguments_custom: []
-
-# Specifies the value of the `X-XSS-Protection` header
-# Stops pages from loading when they detect reflected cross-site scripting (XSS) attacks.
-#
-# Learn more about it is here:
-# - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection
-# - https://portswigger.net/web-security/cross-site-scripting/reflected
-cinephage_http_header_xss_protection: "1; mode=block"
 
 # Specifies the value of the `X-Content-Type-Options` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
