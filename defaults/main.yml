@@ -244,6 +244,10 @@ cinephage_environment_variables_trusted_proxy_addresses:
   - 172.16.0.0/12
   - 192.168.0.0/16
 
+# Specify log level
+# Valid values: debug, info, warn
+cinephage_environment_variables_log_level: warn
+
 # Additional environment variables.
 cinephage_environment_variables_additional_variables: ""
 
