@@ -8,9 +8,13 @@ SPDX-FileCopyrightText: 2020-2024 Slavi Pantaleev
 SPDX-FileCopyrightText: 2022 François Darveau
 SPDX-FileCopyrightText: 2022 Julian Foad
 SPDX-FileCopyrightText: 2022 Warren Bailey
+SPDX-FileCopyrightText: 2023 Alejandro AR
 SPDX-FileCopyrightText: 2023 Antonis Christofides
 SPDX-FileCopyrightText: 2023 Felix Stupp
+SPDX-FileCopyrightText: 2023 Julian-Samuel Gebühr
 SPDX-FileCopyrightText: 2023 Pierre 'McFly' Marty
+SPDX-FileCopyrightText: 2024 Sergio Durigan Junior
+SPDX-FileCopyrightText: 2024 Thomas Miceli
 SPDX-FileCopyrightText: 2024-2026 Suguru Hirahara
 SPDX-FileCopyrightText: 2026 spatterlight
 
@@ -93,6 +97,20 @@ To use Cinephage you need to create the owner account on the browser.
 > cinephage_container_labels_traefik_middleware_basic_auth_enabled: true
 > cinephage_container_labels_traefik_middleware_basic_auth_users: YOUR_HTPASSWD_LINE_HERE
 > ```
+
+### Configuring trusted reverse proxies (optional)
+
+Cinephage determines the actual client IP address from `X-Forwarded-For` / `X-Real-IP` headers only if the request comes from a trusted reverse proxy (refer to [`TRUSTED_PROXY_ADDRESSES`](https://docs.cinephage.net/reference/environment-variables/)).
+
+Since this role typically runs Cinephage behind a reverse proxy (e.g. Traefik) on a container network, it trusts the loopback and all private (RFC1918) address ranges by default.
+
+To adjust the list of trusted proxies, add the following configuration to your `vars.yml` file (adapt to your needs):
+
+```yaml
+cinephage_environment_variables_trusted_proxy_addresses:
+  - 127.0.0.0/8
+  - ::1/128
+```
 
 ### Extending the configuration
 

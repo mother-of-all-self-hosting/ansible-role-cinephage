@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2023, 2024 Nikita Chernyi
 # SPDX-FileCopyrightText: 2023-2025 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2024 Julian-Samuel Gebühr
 # SPDX-FileCopyrightText: 2024 Sergio Durigan Junior
 # SPDX-FileCopyrightText: 2025 MASH project contributors
-# SPDX-FileCopyrightText: 2025, 2026 spatterlight
 # SPDX-FileCopyrightText: 2025, 2026 Suguru Hirahara
+# SPDX-FileCopyrightText: 2025, 2026 spatterlight
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -231,6 +232,17 @@ cinephage_environment_variables_better_auth_secret: ""
 # Better Auth uses it for redirects, trusts requests from this origin, and sends cookies
 # only over HTTPS when it starts with `https://`.
 cinephage_environment_variables_better_auth_url: "{{ (cinephage_scheme ~ '://' ~ cinephage_hostname) if cinephage_hostname else '' }}"
+
+# Specify a comma-separated list of trusted proxy addresses
+#
+# The default below trusts the loopback and all private (RFC1918) address ranges,
+# which covers reverse proxies (e.g. Traefik) reaching Atuin over a local container network.
+cinephage_environment_variables_trusted_proxy_addresses:
+  - 127.0.0.0/8
+  - ::1/128
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - 192.168.0.0/16
 
 # Additional environment variables.
 cinephage_environment_variables_additional_variables: ""
